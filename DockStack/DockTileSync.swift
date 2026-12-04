@@ -78,10 +78,18 @@ final class DockTileSync {
             try id.write(to: file, atomically: true, encoding: .utf8)
             written = true
         }
+        // Without this the Dock labels the tile "IA.dockstack".
+        let extensionHidden = (try? file.resourceValues(forKeys: [.hasHiddenExtensionKey]))?.hasHiddenExtension ?? false
+        if !extensionHidden {
+            var file = file
+            var values = URLResourceValues()
+            values.hasHiddenExtension = true
+            try file.setResourceValues(values)
+        }
         let stampURL = parent.appendingPathComponent(".icon-stamp")
         let appStamp = dock.apps.prefix(4).map { "\($0.bundleID):\($0.url.path)" }.joined(separator: "|")
         let stamp = "\(dock.logoMode.rawValue)|\(dock.symbol)|\(dock.colorHex)|\(appStamp)"
-        let iconChanged = written || (try? String(contentsOf: stampURL, encoding: .utf8)) != stamp
+        let iconChanged = written || !extensionHidden || (try? String(contentsOf: stampURL, encoding: .utf8)) != stamp
         if iconChanged {
             guard let image = NSImage(data: try Self.render(dock: dock, px: 1024)),
                   NSWorkspace.shared.setIcon(image, forFile: file.path, options: []) else { throw CocoaError(.fileWriteUnknown) }
