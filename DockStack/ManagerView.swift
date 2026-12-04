@@ -1,25 +1,19 @@
 import AppKit
 import SwiftUI
 
-/// The "MacStack" window: sidebar with the main bar and the docks, detail editor on the right.
+/// The "MacStack" window: sidebar with the docks, detail editor on the right.
 struct ManagerView: View {
     let store: AppStore
 
-    private enum Selection: Hashable {
-        case main
-        case dock(UUID)
-    }
+    private enum Selection: Hashable { case dock(UUID) }
 
-    @State private var selection: Selection? = .main
+    @State private var selection: Selection? = nil
     @State private var confirmDelete = false
     @State private var focusName = false
 
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                Section("Barre principale") {
-                    Label("Apps", systemImage: "dock.rectangle").tag(Selection.main)
-                }
                 Section("Docks") {
                     ForEach(store.folders) { dock in
                         Label {
@@ -50,13 +44,16 @@ struct ManagerView: View {
         } detail: {
             detail
         }
+        .onAppear {
+            if selection == nil, let first = store.folders.first { selection = .dock(first.id) }
+        }
         .frame(minWidth: 640, minHeight: 420)
         .confirmationDialog("Supprimer le dock « \(selectedDock?.name ?? "") » ?", isPresented: $confirmDelete,
                             titleVisibility: .visible) {
             Button("Supprimer", role: .destructive) { deleteSelected() }
             Button("Annuler", role: .cancel) {}
         } message: {
-            Text("Ses apps retournent dans la barre principale. Rien n'est désinstallé.")
+            Text("Ses apps retournent dans la barre principale. Ses raccourcis seront retirés. Rien n'est désinstallé.")
         }
     }
 
@@ -68,17 +65,7 @@ struct ManagerView: View {
     private var detail: some View {
         if let dock = selectedDock {
             DockEditor(store: store, dock: dock, focusName: $focusName).id(dock.id)
-        } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Barre principale").font(.title2.bold())
-                    Text("Les apps affichées directement dans la barre, à côté de vos docks.")
-                        .foregroundStyle(.secondary)
-                    DockAppsList(store: store, apps: store.mainApps, dock: nil)
-                }
-                .padding(20)
-            }
-        }
+        } else { ContentUnavailableView("Aucun dock", systemImage: "square.dashed") }
     }
 
     private func addDock() {
@@ -89,12 +76,16 @@ struct ManagerView: View {
 
     private func removeSelected() {
         guard let dock = selectedDock else { return }
-        if store.storedAppCount(of: dock.id) > 0 { confirmDelete = true } else { deleteSelected() }
+        if store.storedAppCount(of: dock.id) + store.storedShortcutCount(of: dock.id) > 0 {
+            confirmDelete = true
+        } else {
+            deleteSelected()
+        }
     }
 
     private func deleteSelected() {
         guard let dock = selectedDock else { return }
-        selection = .main
+        selection = store.folders.first { $0.id != dock.id }.map { .dock($0.id) }
         store.deleteFolder(dock.id)
     }
 }

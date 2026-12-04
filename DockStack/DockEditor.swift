@@ -58,8 +58,8 @@ struct DockEditor: View {
                         .padding(8)
                     }
                 }
-                GroupBox("Apps") {
-                    DockAppsList(store: store, apps: dock.apps, dock: dock.id).padding(8)
+                GroupBox("Apps et raccourcis") {
+                    DockAppsList(store: store, apps: dock.apps, dock: dock.id, links: dock.shortcuts).padding(8)
                 }
             }
             .padding(20)

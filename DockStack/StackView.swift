@@ -24,7 +24,8 @@ struct StackView: View {
 
     private var size: CGSize {
         FloatingPanel.contentSize(count: store.barItems.count, iconSize: settings.iconSize, showNames: settings.showNames,
-                                  openFolderApps: openFolder?.apps.count, position: position, visible: model.visibleSize)
+                                  openFolderApps: openFolder.map { $0.apps.count + $0.shortcuts.count },
+                                  position: position, visible: model.visibleSize)
     }
 
     private var radius: CGFloat {
@@ -151,9 +152,13 @@ struct StackView: View {
                 let hover: (Bool) -> Void = { hoveredID = $0 ? item.id : (hoveredID == item.id ? nil : hoveredID) }
                 switch item {
                 case .app(let entry):
-                    AppTile(entry: entry, index: index, isPresented: model.isPresented, iconSize: settings.iconSize,
-                            showName: settings.showNames, highlightRadius: highlight, onHover: hover,
+                    AppTile(id: entry.id, name: entry.name, appURL: entry.url, index: index, isPresented: model.isPresented,
+                            iconSize: settings.iconSize, showName: settings.showNames, highlightRadius: highlight, onHover: hover,
                             onLaunch: { onLaunch(entry) }, menu: AnyView(appMenu(entry)))
+                case .link(let link):
+                    AppTile(id: link.id.uuidString, name: link.name, appURL: link.fileURL, index: index, isPresented: model.isPresented,
+                            iconSize: settings.iconSize, showName: settings.showNames, highlightRadius: highlight, onHover: hover,
+                            onLaunch: { store.open(link) }, menu: AnyView(linkMenu(link)))
                 case .folder(let folder):
                     FolderTile(folder: folder, index: index, isPresented: model.isPresented, iconSize: settings.iconSize,
                                showName: settings.showNames, highlightRadius: highlight, onHover: hover,
@@ -185,6 +190,11 @@ struct StackView: View {
             }
         }
         Button("Retirer du groupe") { store.remove(entry) }
+    }
+
+    @ViewBuilder
+    private func linkMenu(_ link: StackLink) -> some View {
+        Button("Retirer de la barre") { store.removeLink(link.id) }
     }
 
     private var emptyState: some View {

@@ -249,7 +249,7 @@ func runSelfTest() -> Bool {
         let suite = "dockstack.selftest.\(UUID().uuidString)"
         let defaults = try require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        check("empty defaults seed", StackStorage.load(from: defaults).allBundleIDs == StackStorage.seed)
+        check("empty defaults create Bureau dock", StackStorage.load(from: defaults) == StackStorage.initialLayout)
         defaults.removeObject(forKey: StackStorage.itemsKey)
         defaults.set(["a", "b", "a", ""], forKey: StackStorage.legacyKey)
         check("legacy migration dedupes", StackStorage.load(from: defaults).items == [.app("a"), .app("b")])

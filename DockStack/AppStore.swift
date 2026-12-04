@@ -54,6 +54,52 @@ final class AppStore {
     }
 
     func remove(_ entry: AppEntry) { edit { $0.removeApp(entry.bundleID) } }
+    func removeLink(_ id: UUID) { edit { $0.removeLink(id) } }
+
+    /// Imports Chrome (.crwebloc) and macOS (.webloc) shortcuts, retaining their file metadata.
+    func addShortcuts(from sources: [URL], intoDock dock: UUID) {
+        var added = 0
+        var ignored = 0
+        let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("DockStack/Shortcuts", isDirectory: true)
+
+        for source in sources {
+            guard source.isFileURL,
+                  ["crwebloc", "webloc"].contains(source.pathExtension.lowercased()),
+                  let data = try? Data(contentsOf: source),
+                  let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+                  let rawURL = plist["URL"] as? String,
+                  let webURL = URL(string: rawURL),
+                  ["http", "https"].contains(webURL.scheme?.lowercased() ?? ""),
+                  webURL.host != nil else {
+                ignored += 1
+                continue
+            }
+
+            let id = UUID()
+            let directory = root.appendingPathComponent(id.uuidString, isDirectory: true)
+            let destination = directory.appendingPathComponent(source.lastPathComponent)
+            do {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                try FileManager.default.copyItem(at: source, to: destination)
+                let name = source.deletingPathExtension().lastPathComponent
+                edit { $0.addLink(name: name, url: webURL.absoluteString, shortcutPath: destination.path, toDock: dock) }
+                added += 1
+            } catch {
+                ignored += 1
+                log.error("Could not import shortcut \(source.lastPathComponent, privacy: .private): \(error.localizedDescription, privacy: .public)")
+            }
+        }
+
+        guard added > 0 || ignored > 0 else { return }
+        let result = added == 1 ? "1 raccourci ajouté" : "\(added) raccourcis ajoutés"
+        show(ignored == 0 ? result : "\(result) · \(ignored) ignoré(s)")
+    }
+
+    func open(_ link: StackLink) {
+        guard let fileURL = link.fileURL else { return show("Raccourci invalide : \(link.name)") }
+        guard NSWorkspace.shared.open(fileURL) else { show("Impossible d'ouvrir \(link.name)"); return }
+    }
 
     func createFolder(with entry: AppEntry) -> UUID? {
         var id: UUID?
@@ -63,12 +109,17 @@ final class AppStore {
 
     /// Top-level apps (the main bar), for the manager.
     /// What the panel bar shows: apps only. Docks live on the macOS Dock (see DockTileSync).
-    var barItems: [ResolvedItem] { items.filter { if case .app = $0 { true } else { false } } }
+    var barItems: [ResolvedItem] { items.filter { if case .folder = $0 { false } else { true } } }
     var mainApps: [AppEntry] { items.compactMap { if case .app(let e) = $0 { e } else { nil } } }
 
     /// Stored app count of a dock, including apps that are currently unresolved.
     func storedAppCount(of dock: UUID) -> Int {
         for case .folder(let f) in layout.items where f.id == dock { return f.bundleIDs.count }
+        return 0
+    }
+
+    func storedShortcutCount(of dock: UUID) -> Int {
+        for case .folder(let f) in layout.items where f.id == dock { return f.shortcuts.count }
         return 0
     }
 
@@ -155,9 +206,10 @@ final class AppStore {
         items = layout.items.compactMap { item in
             switch item {
             case .app(let id): resolve(id).map { .app($0) }
+            case .link(let l): .link(l)
             case .folder(let f):
                 .folder(ResolvedFolder(id: f.id, name: f.name, symbol: f.symbol, colorHex: f.colorHex,
-                                       logoMode: f.logoMode, apps: f.bundleIDs.compactMap(resolve)))
+                                       logoMode: f.logoMode, apps: f.bundleIDs.compactMap(resolve), shortcuts: f.shortcuts))
             }
         }
         revision += 1

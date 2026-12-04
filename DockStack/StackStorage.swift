@@ -16,7 +16,10 @@ enum StackStorage {
     static let corruptKey = "dockstack.items.corrupt"
     /// Legacy flat list; never modified so a downgrade still works.
     static let legacyKey = "dockstack.bundleIDs"
-    static let seed = ["com.apple.Safari", "com.apple.Notes", "com.apple.Terminal", "com.apple.systempreferences"]
+    static let initialDockID = UUID(uuidString: "B005E000-0000-4000-8000-000000000001")!
+    static var initialLayout: StackLayout {
+        StackLayout(items: [.folder(StackFolder(id: initialDockID, name: "Bureau", bundleIDs: []))])
+    }
 
     static func load(from defaults: UserDefaults) -> StackLayout {
         if let raw = defaults.object(forKey: itemsKey) {
@@ -30,7 +33,7 @@ enum StackStorage {
                 defaults.set(raw, forKey: corruptKey)
             }
         }
-        var layout = StackLayout(items: legacyOrSeed(defaults).map { .app($0) })
+        var layout = legacyLayout(defaults) ?? initialLayout
         layout.normalize()
         save(layout, to: defaults)
         return layout
@@ -44,12 +47,12 @@ enum StackStorage {
         }
     }
 
-    private static func legacyOrSeed(_ defaults: UserDefaults) -> [String] {
-        guard let raw = defaults.object(forKey: legacyKey) else { return seed }
+    private static func legacyLayout(_ defaults: UserDefaults) -> StackLayout? {
+        guard let raw = defaults.object(forKey: legacyKey) else { return nil }
         guard let ids = raw as? [String] else {
-            log.error("Legacy bundle IDs have an unexpected type; seeding")
-            return seed
+            log.error("Legacy bundle IDs have an unexpected type; using initial dock")
+            return nil
         }
-        return ids
+        return StackLayout(items: ids.map { .app($0) })
     }
 }

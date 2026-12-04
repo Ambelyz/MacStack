@@ -2,7 +2,10 @@ import AppKit
 import SwiftUI
 
 struct AppTile: View {
-    let entry: AppEntry
+    let id: String
+    let name: String
+    /// The app bundle to show its icon; nil for a web shortcut, which shows a globe.
+    let appURL: URL?
     let index: Int
     let isPresented: Bool
     let iconSize: CGFloat
@@ -21,12 +24,16 @@ struct AppTile: View {
         let tile = FloatingPanel.tileSize(iconSize: iconSize, showNames: showName)
         Button(action: tap) {
             VStack(spacing: 4) {
-                Image(nsImage: icon)
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: iconSize, height: iconSize)
+                Group {
+                    if appURL == nil {
+                        Image(systemName: "globe").resizable().scaledToFit().foregroundStyle(.secondary).padding(iconSize * 0.08)
+                    } else {
+                        Image(nsImage: icon).resizable().interpolation(.high)
+                    }
+                }
+                .frame(width: iconSize, height: iconSize)
                 if showName {
-                    Text(entry.name)
+                    Text(name)
                         .font(.system(size: 11, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -51,7 +58,7 @@ struct AppTile: View {
             }
         }
         .background(GeometryReader { geo in
-            Color.clear.preference(key: TileFrameKey.self, value: [entry.id: geo.frame(in: .named("bar"))])
+            Color.clear.preference(key: TileFrameKey.self, value: [id: geo.frame(in: .named("bar"))])
         })
         .onHover { hovering = $0; onHover($0) }
         // orderOut sends no mouse-exit, so hover would otherwise stick across openings.
@@ -60,8 +67,8 @@ struct AppTile: View {
         .onAppear { loadIcon() }
         .onChange(of: iconSize) { loadIcon() }
         .contextMenu { menu }
-        .accessibilityLabel(entry.name)
-        .accessibilityHint("Ouvre l'app")
+        .accessibilityLabel(name)
+        .accessibilityHint(appURL == nil ? "Ouvre le site" : "Ouvre l'app")
     }
 
     private struct Bounce { var y: CGFloat = 0; var scale: CGFloat = 1 }
@@ -73,7 +80,8 @@ struct AppTile: View {
     }
 
     private func loadIcon() {
-        let image = NSWorkspace.shared.icon(forFile: entry.url.path)
+        guard let appURL else { return }
+        let image = NSWorkspace.shared.icon(forFile: appURL.path)
         // Target point size lets AppKit pick the sharpest representation instead of upscaling a small one.
         image.size = NSSize(width: iconSize, height: iconSize)
         icon = image

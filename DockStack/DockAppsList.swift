@@ -7,21 +7,26 @@ struct DockAppsList: View {
     let store: AppStore
     let apps: [AppEntry]
     let dock: UUID?
+    var links: [StackLink] = []
 
     @State private var message: String?
     @State private var messageTask: Task<Void, Never>?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if apps.isEmpty {
+            if apps.isEmpty && links.isEmpty {
                 Text("Aucune app. Ajoutez-en ou déposez des fichiers .app ici.")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 56)
             } else {
                 ForEach(apps) { app in row(app) }
+                ForEach(links) { link in shortcutRow(link) }
             }
             HStack {
                 Button("Ajouter une app…", action: pick)
+                if dock != nil {
+                    Button("Ajouter un raccourci…", action: pickShortcuts)
+                }
                 if let message {
                     Text(message).font(.caption).foregroundStyle(.secondary).accessibilityAddTraits(.updatesFrequently)
                 }
@@ -50,6 +55,20 @@ struct DockAppsList: View {
         }
     }
 
+    private func shortcutRow(_ link: StackLink) -> some View {
+        HStack(spacing: 10) {
+            if let fileURL = link.fileURL {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: fileURL.path))
+                    .resizable().frame(width: 28, height: 28)
+            }
+            Text(link.name)
+            Spacer()
+            Button { store.removeLink(link.id) } label: { Image(systemName: "minus.circle") }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Retirer \(link.name)")
+        }
+    }
+
     private func pick() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.applicationBundle]
@@ -59,6 +78,19 @@ struct DockAppsList: View {
         panel.prompt = "Ajouter"
         guard panel.runModal() == .OK else { return }
         add(panel.urls)
+    }
+
+    private func pickShortcuts() {
+        guard let dock else { return }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "crwebloc") ?? .data,
+                                     UTType(filenameExtension: "webloc") ?? .data]
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = false
+        panel.directoryURL = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Desktop")
+        panel.prompt = "Ajouter"
+        guard panel.runModal() == .OK else { return }
+        store.addShortcuts(from: panel.urls, intoDock: dock)
     }
 
     // Same validator as the panel's drops; feedback shows inline because the panel banner is not visible here.

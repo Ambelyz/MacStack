@@ -15,6 +15,7 @@ struct StackLayout: Equatable {
             switch item {
             case .app(let id): [id]
             case .folder(let f): f.bundleIDs
+            case .link: []
             }
         }
     }
@@ -33,8 +34,16 @@ struct StackLayout: Equatable {
             switch item {
             case .app(let id):
                 return !id.isEmpty && seen.insert(id).inserted ? item : nil
+            case .link:
+                // Shortcuts now belong to docks; remove any former top-level entries.
+                return nil
             case .folder(var f):
                 f.bundleIDs = f.bundleIDs.filter { !$0.isEmpty && seen.insert($0).inserted }
+                f.shortcuts = f.shortcuts.filter { $0.shortcutPath != nil }.map { link in
+                    var link = link
+                    link.name = Self.normalizedName(link.name)
+                    return link
+                }
                 f.name = Self.normalizedName(f.name)
                 f.symbol = DockStyle.validSymbol(f.symbol)
                 f.colorHex = DockStyle.validColor(f.colorHex)
@@ -57,6 +66,24 @@ struct StackLayout: Equatable {
 
     mutating func removeApp(_ id: String) {
         detach(id, keeping: nil)
+    }
+
+    mutating func addLink(name: String, url: String, shortcutPath: String, toDock dock: UUID) {
+        guard let i = folderIndex(dock), case .folder(var folder) = items[i] else { return }
+        folder.shortcuts.append(StackLink(id: UUID(), name: Self.normalizedName(name), url: url, shortcutPath: shortcutPath))
+        items[i] = .folder(folder)
+    }
+
+    mutating func removeLink(_ id: UUID) {
+        items = items.compactMap { item in
+            switch item {
+            case .link(let link): return link.id == id ? nil : item
+            case .folder(var folder):
+                folder.shortcuts.removeAll { $0.id == id }
+                return .folder(folder)
+            case .app: return item
+            }
+        }
     }
 
     /// New folder at the place of the first listed app; the listed apps move into it. Nil if none is in the stack.
@@ -157,6 +184,7 @@ struct StackLayout: Equatable {
         items = items.compactMap { item in
             switch item {
             case .app(let id): return id == app ? nil : item
+            case .link: return item
             case .folder(var f):
                 if f.id == keeping { return item }
                 f.bundleIDs.removeAll { $0 == app }
