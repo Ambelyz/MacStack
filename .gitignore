@@ -3,3 +3,11 @@ build/
 xcuserdata/
 *.xcuserstate
 DerivedData/
+*.dmg
+*.p12
+*.pem
+*.key
+*.mobileprovision
+.env*
+.claude/
+*.dSYM/

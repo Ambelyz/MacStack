@@ -24,7 +24,7 @@ Code : `~/DockStack` (pas de dépôt git). Build Release dans `build/`, app inst
 
 ## Décisions prises
 
-- Le déroulé des apps *dans* le Dock principal est abandonné : macOS ne permet pas d'élargir le Dock en direct (redémarrage obligatoire, flash). Le code des essais est dans le scratchpad de la session, pas dans le projet.
+- Le déroulé des apps *dans* le Dock principal est abandonné : macOS ne permet pas d'élargir le Dock en direct (redémarrage obligatoire, flash). Le code des essais n'est pas conservé.
 - Une icône par dock avec un seul processus : possible uniquement via des fichiers épinglés (document), pas via des copies d'app.
 - Masquer les apps ouvertes depuis un dock : non fait, pas de moyen propre côté macOS. À reprendre si besoin (piste : `hide()` après lancement).
 
@@ -36,5 +36,5 @@ Code : `~/DockStack` (pas de dépôt git). Build Release dans `build/`, app inst
 
 ## Pistes ouvertes
 
-- Initialiser git et pousser sur le compte GitHub prévu (`merletlouis1-png`).
+- Dépôt : https://github.com/merletlouis1-png/DockStack (public, licence MIT).
 - Remplacer l'identifiant `com.example.DockStack` avant toute distribution.
