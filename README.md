@@ -2,7 +2,7 @@
 
 <h1 align="center">MacStack</h1>
 
-<p align="center">Groups of apps in the macOS Dock.</p>
+<p align="center">Groups of apps in the macOS Dock.<br><a href="https://merletlouis1-png.github.io/MacStack/">Try the live demo</a></p>
 
 Each group, called a *dock*, gets its own icon in the Dock. One click opens a floating card with its apps, without launching anything: a single MacStack app runs in the background for all your docks.
 
