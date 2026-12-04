@@ -90,7 +90,10 @@ final class PanelController: NSObject, NSWindowDelegate {
         model.openFolder = id
         switch state {
         case .hidden, .closing: present()
-        case .opening, .shown: relayout()
+        case .opening, .shown:
+            // Another dock was clicked: follow the new tile, the anchor from the first opening would be stale.
+            _ = resolveAnchor()
+            relayout()
         }
     }
 
