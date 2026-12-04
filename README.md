@@ -74,4 +74,10 @@ Tu veux améliorer DockStack, proposer une idée ou corriger quelque chose ? Je 
 
 ## Licence
 
-[MIT](LICENSE)
+[PolyForm Noncommercial 1.0.0](LICENSE). Tu peux utiliser, lire, modifier et partager le code pour un usage personnel, d'étude, de recherche ou associatif. **Reprendre le code pour le revendre ou en tirer un profit commercial est interdit.** Pour un autre usage, ouvre une issue.
+
+Ce n'est donc pas une licence « open source » au sens strict : le code est consultable et réutilisable, mais pas pour un usage commercial.
+
+## Code vibe codé
+
+DockStack a été **entièrement vibe codé** : écrit avec une IA, par itérations et essais sur un vrai Dock, sans relecture par un développeur expérimenté. Il peut contenir des erreurs, des morceaux inutiles ou des choix discutables. Le logiciel est fourni tel quel, sans garantie (voir la licence). Les retours, les corrections et les revues de code sont les bienvenus.

@@ -36,5 +36,5 @@ Code : `~/DockStack` (pas de dépôt git). Build Release dans `build/`, app inst
 
 ## Pistes ouvertes
 
-- Dépôt : https://github.com/merletlouis1-png/DockStack (public, licence MIT).
+- Dépôt : https://github.com/merletlouis1-png/DockStack (public, licence PolyForm Noncommercial 1.0.0).
 - Remplacer l'identifiant `com.example.DockStack` avant toute distribution.
