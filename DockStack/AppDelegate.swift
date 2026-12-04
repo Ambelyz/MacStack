@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
     private var dockTiles: DockTileSync?
+    private var statusItem: NSStatusItem?
     private var storeObserver: NSObjectProtocol?
     private var instanceDockID: UUID? {
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "DockStackDockID") as? String else { return nil }
@@ -40,7 +41,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
+        // Background app: no Dock icon of its own (docks are pinned files), a menu bar item instead.
+        NSApp.setActivationPolicy(.accessory)
         NSApp.mainMenu = makeMenu()
         storeObserver = DistributedNotificationCenter.default().addObserver(
             forName: AppPreferences.storeChanged, object: nil, queue: .main
@@ -54,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         if isPrimaryInstance {
+            makeStatusItem()
             DockAutohide.restoreIfNeeded()
             dockTiles = DockTileSync(store: store)
             // A Dock click that launches the app sends no reopen event, so show the panel now.
@@ -101,6 +104,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Nothing accepted and nothing to report: don't pop the panel open for nothing.
         if store.handleDrop(DropValidator.validate(urls, excluding: store.bundleIDs)) { controller.present() }
+    }
+
+    private func makeStatusItem() {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let image = NSImage(systemSymbolName: "square.stack.3d.up", accessibilityDescription: "DockStack")
+        image?.isTemplate = true
+        item.button?.image = image
+        let menu = NSMenu()
+        menu.addItem(withTitle: "Gérer les docks…", action: #selector(showManager), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Réglages…", action: #selector(showSettings), keyEquivalent: "").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Quitter DockStack", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        item.menu = menu
+        statusItem = item
     }
 
     private func announceDockOpening(_ dockID: UUID) {

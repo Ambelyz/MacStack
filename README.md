@@ -33,6 +33,8 @@ xcodebuild -project DockStack.xcodeproj -scheme DockStack -configuration Release
 
 Copie ensuite `DockStack.app` (dans le dossier de build de Xcode) dans `~/Applications` et lance-la.
 
+DockStack tourne en arrière-plan : une icône dans la barre de menus (en haut à droite) donne accès à « Gérer les docks… », « Réglages… » et « Quitter ». Il n'apparaît pas dans le Dock, seuls tes docks y figurent.
+
 ## Premier lancement
 
 DockStack demande deux autorisations :
