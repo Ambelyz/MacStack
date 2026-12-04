@@ -192,6 +192,7 @@
 
   footer { border-top: 1px solid var(--line); padding: 34px 0 48px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; }
+  .mactools-badge { display: block; width: 200px; max-width: 100%; height: auto; margin: 8px auto 0; }
   footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 
   /* motion: everything stays visible without JS; the hidden states only apply while GSAP is about to animate */
@@ -325,6 +326,12 @@
   <div class="wrap">
     <span>© 2026 MacStack</span>
     <span><a href="https://github.com/merletlouis1-png/MacStack">GitHub</a> · <a href="https://github.com/merletlouis1-png/MacStack/blob/main/LICENSE">PolyForm Noncommercial 1.0.0</a></span>
+    <a href="https://www.mactools.pro" aria-label="Listed on MacTools Pro">
+      <picture>
+        <source srcset="https://www.mactools.pro/mactools-badge-light.svg" media="(prefers-color-scheme: light)">
+        <img class="mactools-badge" src="https://www.mactools.pro/mactools-badge-dark.svg" alt="Listed on MacTools Pro" width="200" loading="lazy">
+      </picture>
+    </a>
   </div>
 </footer>
 <script>
