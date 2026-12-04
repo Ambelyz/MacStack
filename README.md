@@ -2,6 +2,8 @@
 
 Des groupes d'apps dans le Dock de macOS. Chaque groupe, un « dock », a sa propre icône dans le Dock. Un clic ouvre une carte flottante avec ses apps, sans rien lancer : une seule app DockStack tourne pour tous les docks.
 
+<p align="center"><img src="docs/dockstack.svg" alt="Illustration : un dock DockStack ouvert au-dessus du Dock macOS" width="720"></p>
+
 ## Fonctionnalités
 
 - **Plusieurs docks, une seule app** : chaque dock est une icône distincte dans le Dock, avec son logo (symbole coloré ou mosaïque des 4 premières apps).
@@ -61,6 +63,14 @@ Plus de détails dans [DOCKSTACK.md](DOCKSTACK.md).
 - Les apps lancées depuis un dock apparaissent comme n'importe quelle app ouverte dans le Dock : macOS ne permet pas de les cacher proprement.
 - Le Dock ne peut pas être élargi en direct pour dérouler les apps à côté de l'icône : il faut le redémarrer, ce qui n'est pas fluide. La carte flottante est donc la solution retenue.
 - L'identifiant `com.example.DockStack` est provisoire.
+
+## Contribuer, signaler un bug
+
+Tu veux améliorer DockStack, proposer une idée ou corriger quelque chose ? Je suis tout ouïe.
+
+- **Un bug** : ouvre une [issue](https://github.com/merletlouis1-png/DockStack/issues/new) avec ta version de macOS, la position de ton Dock (bas, gauche, droite), son masquage automatique (oui ou non) et les étapes pour reproduire.
+- **Une idée ou une amélioration** : ouvre une issue pour qu'on en parle, ou propose directement une pull request.
+- **Une question** : les issues sont aussi là pour ça.
 
 ## Licence
 
