@@ -59,7 +59,7 @@
   }
   h1 {
     margin: 26px auto 0; max-width: 14ch; font-size: clamp(46px, 8vw, 88px);
-    line-height: 1; letter-spacing: -.04em; font-weight: 700;
+    line-height: 1.08; padding-bottom: .12em; letter-spacing: -.04em; font-weight: 700;
     background: linear-gradient(180deg, #fff 30%, #b8b8b4); -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .lead { margin: 24px auto 0; max-width: 46ch; font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); }
@@ -143,6 +143,14 @@
   .hint b { color: var(--fg); font-weight: 600; }
   @media (max-width: 640px) { .stage { --t: 44px; height: 330px; } .dock { gap: 6px; padding: 8px; } .menubar span:nth-child(2) { display: none; } }
 
+  /* everything is centered */
+  section, footer { text-align: center; }
+  h2 { margin-inline: auto; }
+  .card, .step { text-align: center; }
+  .card .ico { margin-inline: auto; }
+  footer .wrap { flex-direction: column; align-items: center; justify-content: center; }
+  .demo { text-align: left; }
+
   /* sections */
   section { padding: 96px 0; }
   .kicker { color: var(--accent); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
@@ -183,7 +191,7 @@
   /* motion: everything stays visible without JS; the hidden states only apply while GSAP is about to animate */
   .anim .eyebrow, .anim .lead, .anim .fine, .anim .cta, .anim .demo, .anim .hint, .anim .kicker, .anim h2, .anim .card, .anim .step, .anim h1 { opacity: 0; }
   .anim .glow { transform: none; }
-  .w { display: inline-block; overflow: hidden; padding: 0 .02em .1em; margin-bottom: -.1em; vertical-align: top; }
+  .w { display: inline-block; overflow: hidden; padding: 0 .03em .22em; margin-bottom: -.22em; vertical-align: top; }
   .w > span { display: inline-block; background: linear-gradient(180deg, #fff 30%, #b8b8b4); -webkit-background-clip: text; background-clip: text; color: transparent; }
   header.solid { background: rgba(5,5,5,.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
   header { transition: background .3s, border-color .3s; }
@@ -192,6 +200,9 @@
     .hero { padding-top: 130px; }
     section { padding: 72px 0; }
   }
+  .grid, .honest { display: flex; flex-wrap: wrap; justify-content: center; }
+  .grid .card { flex: 0 1 252px; }
+  .honest .card { flex: 0 1 340px; }
 </style>
 </head>
 <body>
