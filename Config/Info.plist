@@ -13,7 +13,7 @@
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundleDisplayName</key>
-	<string>DockStack</string>
+	<string>MacStack</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -30,9 +30,9 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>DockStack garde le Dock affiché pendant qu'un dock est ouvert, puis le remasque à la fermeture.</string>
+	<string>MacStack keeps the Dock visible while a dock is open, then hides it again when it closes.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© DockStack</string>
+	<string>© MacStack</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -60,7 +60,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>DockStack dock</string>
+			<string>MacStack dock</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -77,7 +77,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>com.example.DockStack.dockfile</string>
 			<key>UTTypeDescription</key>
-			<string>DockStack dock</string>
+			<string>MacStack dock</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>

@@ -13,7 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                    openManager: { [weak self] in self?.showManager() },
                                                    openSettings: { [weak self] in self?.showSettings() })
     private lazy var managerWindow = AuxWindow(
-        title: "DockStack", size: NSSize(width: 780, height: 520), minSize: NSSize(width: 640, height: 420),
+        title: "MacStack", size: NSSize(width: 780, height: 520), minSize: NSSize(width: 640, height: 420),
         autosaveName: "dockstack.manager") { [store, glass, settings] in
             NSHostingView(rootView: ManagerView(store: store).environment(glass).environment(settings))
         }
@@ -108,14 +108,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func makeStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let image = NSImage(systemSymbolName: "square.stack.3d.up", accessibilityDescription: "DockStack")
+        let image = NSImage(systemSymbolName: "square.stack", accessibilityDescription: "MacStack")
         image?.isTemplate = true
         item.button?.image = image
         let menu = NSMenu()
         menu.addItem(withTitle: "Gérer les docks…", action: #selector(showManager), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Réglages…", action: #selector(showSettings), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quitter DockStack", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quitter MacStack", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         statusItem = item
     }

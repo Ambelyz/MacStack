@@ -159,7 +159,7 @@ private struct BehaviorTab: View {
             }
             Section("Démarrage") {
                 Toggle("Ouvrir le panneau au lancement", isOn: $settings.openOnLaunch)
-                Toggle("Lancer DockStack à l'ouverture de session", isOn: loginBinding)
+                Toggle("Lancer MacStack à l'ouverture de session", isOn: loginBinding)
                 if loginStatus == .requiresApproval {
                     HStack {
                         Text("À autoriser dans Réglages Système > Éléments de connexion.")
@@ -202,7 +202,7 @@ private struct AboutTab: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64).accessibilityHidden(true)
-            Text("DockStack").font(.title.bold())
+            Text("MacStack").font(.title.bold())
             Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")")
                 .foregroundStyle(.secondary)
             Text("Un second Dock : une barre de vos apps et de vos docks, en Liquid Glass.")

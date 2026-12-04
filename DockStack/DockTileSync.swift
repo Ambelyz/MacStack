@@ -5,7 +5,7 @@ import os
 private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DockStack", category: "docktiles")
 
 /// Keeps one small `<name>.dockstack` file per dock, pinned in the Dock with the dock's logo as its icon.
-/// A click opens the file in the already-running DockStack, so no app has to launch.
+/// A click opens the file in the already-running MacStack, so no app has to launch.
 @MainActor
 final class DockTileSync {
     private static let idPrefix = "com.example.DockStack.dock."
@@ -234,7 +234,7 @@ final class DockTileSync {
                                   "file-data": ["_CFURLString": url, "_CFURLStringType": 15] as [String: Any]] as [String: Any]]
         }
         var entries = current.filter { !isOurs($0) }
-        // Same place as before; else right after DockStack's own tile when it is pinned, else at the end of the apps.
+        // Same place as before; else right after MacStack's own tile when it is pinned, else at the end of the apps.
         let at = current.firstIndex(where: isOurs).map { i in current[..<i].filter { !isOurs($0) }.count }
             ?? entries.firstIndex { bundleID($0) == Bundle.main.bundleIdentifier }.map { $0 + 1 }
             ?? entries.count

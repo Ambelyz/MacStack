@@ -102,7 +102,7 @@ struct StackView: View {
             return !result.accepted.isEmpty
         } isTargeted: { targeted = $0 }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("DockStack")
+        .accessibilityLabel("MacStack")
     }
 
     // MARK: Bar

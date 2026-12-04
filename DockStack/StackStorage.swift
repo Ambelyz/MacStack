@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-/// All DockStack instances read and write the same layout and appearance settings.
+/// All MacStack instances read and write the same layout and appearance settings.
 enum AppPreferences {
     static let suiteName = "com.example.DockStack"
     nonisolated(unsafe) static let defaults = UserDefaults(suiteName: suiteName) ?? .standard

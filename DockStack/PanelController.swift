@@ -204,7 +204,7 @@ final class PanelController: NSObject, NSWindowDelegate {
                 let alive = self.state == .opening || self.panel.attachedSheet != nil
                     || DockMetrics.isAlive(mouse: mouse, content: content, strip: self.dockStrip)
                 if decider.tick(alive: alive, now: ProcessInfo.processInfo.systemUptime) {
-                    self.dismiss(reason: "cursor left DockStack")
+                    self.dismiss(reason: "cursor left MacStack")
                     return
                 }
             }
@@ -274,6 +274,8 @@ final class PanelController: NSObject, NSWindowDelegate {
         anchorIcon = nil
         switch DockAnchor.ownIconFrame(target: anchorTarget) {
         case .ok(let frame): anchorIcon = frame
+        // Hidden Dock: the tile's position along the Dock is still right, the other axis comes from the Dock thickness.
+        case .offscreen(let frame): anchorMouse = CGPoint(x: frame.midX, y: frame.midY)
         case .untrusted: break
         case .degraded: model.anchorDegraded = true
         }

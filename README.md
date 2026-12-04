@@ -1,85 +1,88 @@
-# DockStack
+<p align="center"><img src="docs/logo.png" alt="MacStack logo" width="120"></p>
 
-Des groupes d'apps dans le Dock de macOS. Chaque groupe, un « dock », a sa propre icône dans le Dock. Un clic ouvre une carte flottante avec ses apps, sans rien lancer : une seule app DockStack tourne pour tous les docks.
+<h1 align="center">MacStack</h1>
 
-<p align="center"><img src="docs/dockstack.svg" alt="Illustration : un dock DockStack ouvert au-dessus du Dock macOS" width="720"></p>
+<p align="center">Groups of apps in the macOS Dock.</p>
 
-## Fonctionnalités
+Each group, called a *dock*, gets its own icon in the Dock. One click opens a floating card with its apps, without launching anything: a single MacStack app runs in the background for all your docks.
 
-- **Plusieurs docks, une seule app** : chaque dock est une icône distincte dans le Dock, avec son logo (symbole coloré ou mosaïque des 4 premières apps).
-- **Ouverture instantanée** : un clic envoie un petit fichier `.dockstack` à DockStack, déjà lancé. Aucun chargement.
-- **Carte épurée** : une rangée d'apps au-dessus de l'icône, avec un fond verre qui suit les réglages d'accessibilité (transparence réduite, contraste élevé, mouvement réduit).
-- **Dock en bas, à gauche ou à droite**, et compatible avec le masquage automatique : le Dock reste affiché tant que la carte est ouverte, puis les deux partent ensemble.
-- **Fermeture naturelle** : le curseur quitte la carte (0,1 s par défaut), un clic ailleurs, un changement d'app, ou Échap.
-- **Ajout d'apps** : glisser une app du Dock ou du Finder sur la carte, ou passer par les réglages.
+<p align="center"><img src="docs/macstack.svg" alt="Illustration: a MacStack dock open above the macOS Dock" width="720"></p>
 
-## Installation
+## Features
 
-### Depuis le DMG
+- **Several docks, one app.** Each dock is a separate icon in the Dock, with its own logo (a colored symbol, or a grid of its first four apps).
+- **Instant open.** A click sends a small `.dockstack` file to MacStack, which is already running. Nothing loads.
+- **Minimal card.** A single row of apps above the icon, on a glass background that follows the accessibility settings (reduced transparency, increased contrast, reduced motion).
+- **Background app.** MacStack lives in the menu bar (top right) and has no icon of its own in the Dock; only your docks appear there.
+- **Dock at the bottom, left or right,** and compatible with Dock auto-hide: the Dock stays visible while a card is open, then both slide away together.
+- **Natural dismissal.** The card closes when the cursor leaves it (0.1 s by default), when you click elsewhere, when you switch apps, or on Esc.
+- **Adding apps.** Drag an app from the Dock or Finder onto the open card, or use the settings.
 
-1. Télécharge `DockStack-1.1.0.dmg` depuis la page [Releases](https://github.com/merletlouis1-png/DockStack/releases).
-2. Ouvre-le et glisse DockStack dans Applications.
-3. L'app n'est pas notarisée par Apple : au premier lancement, fais un clic droit sur DockStack puis **Ouvrir**.
+## Install
 
-### Depuis les sources
+Requirements: macOS 14 or later. Building from source also needs Xcode 16 or later.
 
-Prérequis : macOS 14 ou plus récent, Xcode 16 ou plus récent.
+### From the DMG
+
+1. Download the latest `.dmg` from the [Releases](https://github.com/merletlouis1-png/MacStack/releases) page.
+2. Open it and drag MacStack to Applications.
+3. The app is not notarized by Apple: on first launch, right-click MacStack and choose **Open**.
+
+### From source
 
 ```bash
-git clone https://github.com/merletlouis1-png/DockStack.git
-cd DockStack
+git clone https://github.com/merletlouis1-png/MacStack.git
+cd MacStack
 xcodebuild -project DockStack.xcodeproj -scheme DockStack -configuration Release build
 ```
 
-Copie ensuite `DockStack.app` (dans le dossier de build de Xcode) dans `~/Applications` et lance-la.
+Then copy `MacStack.app` (from Xcode's build folder) to `~/Applications` and launch it.
 
-DockStack tourne en arrière-plan : une icône dans la barre de menus (en haut à droite) donne accès à « Gérer les docks… », « Réglages… » et « Quitter ». Il n'apparaît pas dans le Dock, seuls tes docks y figurent.
+## First launch
 
-## Premier lancement
+MacStack asks for two permissions:
 
-DockStack demande deux autorisations :
-
-| Autorisation | Pourquoi |
+| Permission | Why |
 |---|---|
-| **Accessibilité** | Retrouver la position de l'icône cliquée dans le Dock, pour ancrer la carte dessus. Sans elle, la carte suit le curseur. |
-| **Contrôle de System Events** | Suspendre le masquage automatique du Dock pendant qu'une carte est ouverte, puis le remettre. Inutile si ton Dock ne se masque pas. |
+| **Accessibility** | Find the position of the clicked icon in the Dock, to anchor the card on it. Without it, the card follows the cursor. |
+| **Control of System Events** | Pause Dock auto-hide while a card is open, then restore it. Not needed if your Dock does not auto-hide. |
 
-L'app n'est pas dans le bac à sable : lire le Dock par l'Accessibilité y est impossible.
+The app is not sandboxed: reading the Dock through Accessibility is not possible inside the sandbox.
 
-## Utilisation
+## Usage
 
-1. Ouvre **Gérer les docks…** (menu DockStack) pour créer un dock, choisir son nom, son logo et sa couleur.
-2. Ajoute des apps : glisse-les sur la carte ouverte, ou utilise la liste d'apps du dock dans les réglages.
-3. Clique sur l'icône du dock dans le Dock pour ouvrir sa carte, puis sur une app pour la lancer.
+1. Open **Gérer les docks…** from the menu bar icon to create a dock and pick its name, logo and color.
+2. Add apps: drop them on the open card, or use the dock's app list in the settings.
+3. Click the dock's icon in the Dock to open its card, then click an app to launch it.
 
-Les réglages permettent aussi de changer la taille des icônes, d'afficher les noms et d'ajuster le délai de masquage (0,1 à 3 s).
+The settings also let you change the icon size, show app names, and adjust the hide delay (0.1 to 3 s). The interface is currently in French.
 
-## Comment ça marche
+## How it works
 
-Pour chaque dock, DockStack écrit un fichier `<nom>.dockstack` dans `~/Library/Application Support/DockStack/Docks/`, lui donne le logo du dock comme icône et l'épingle dans les apps du Dock. DockStack est déclaré comme l'app qui ouvre ce type de fichier : un clic sur la tuile arrive donc dans l'app déjà lancée. Le Dock n'est redémarré que lorsqu'un dock est créé, renommé ou change de logo.
+For each dock, MacStack writes a `<name>.dockstack` file in `~/Library/Application Support/DockStack/Docks/`, gives it the dock's logo as its icon, and pins it in the Dock's apps. MacStack is registered as the app that opens this file type, so a click on the tile reaches the app that is already running. The Dock is restarted only when a dock is created, renamed or given a new logo.
 
-Plus de détails dans [DOCKSTACK.md](DOCKSTACK.md).
+More details in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Limites connues
+## Known limitations
 
-- Les apps lancées depuis un dock apparaissent comme n'importe quelle app ouverte dans le Dock : macOS ne permet pas de les cacher proprement.
-- Le Dock ne peut pas être élargi en direct pour dérouler les apps à côté de l'icône : il faut le redémarrer, ce qui n'est pas fluide. La carte flottante est donc la solution retenue.
-- L'identifiant `com.example.DockStack` est provisoire.
+- Apps launched from a dock show up like any other open app in the Dock: macOS has no clean way to hide them.
+- The Dock cannot be widened live to unroll apps next to the icon: it has to be restarted, which is not smooth. The floating card is the chosen solution.
+- The bundle identifier `com.example.DockStack` and the `DockStack` data folder keep the project's former name, to preserve existing settings.
 
-## Contribuer, signaler un bug
+## Contributing and bug reports
 
-Tu veux améliorer DockStack, proposer une idée ou corriger quelque chose ? Je suis tout ouïe.
+Want to improve MacStack, suggest an idea or fix something? I'm all ears.
 
-- **Un bug** : ouvre une [issue](https://github.com/merletlouis1-png/DockStack/issues/new) avec ta version de macOS, la position de ton Dock (bas, gauche, droite), son masquage automatique (oui ou non) et les étapes pour reproduire.
-- **Une idée ou une amélioration** : ouvre une issue pour qu'on en parle, ou propose directement une pull request.
-- **Une question** : les issues sont aussi là pour ça.
+- **A bug:** open an [issue](https://github.com/merletlouis1-png/MacStack/issues/new) with your macOS version, the Dock position (bottom, left, right), whether it auto-hides, and the steps to reproduce.
+- **An idea or an improvement:** open an issue to discuss it, or send a pull request directly.
+- **A question:** issues are the place for that too.
 
-## Licence
+## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE). Tu peux utiliser, lire, modifier et partager le code pour un usage personnel, d'étude, de recherche ou associatif. **Reprendre le code pour le revendre ou en tirer un profit commercial est interdit.** Pour un autre usage, ouvre une issue.
+[PolyForm Noncommercial 1.0.0](LICENSE). You may use, read, modify and share the code for personal, study, research or nonprofit purposes. **Reusing the code to resell it or to profit from it commercially is prohibited.** For any other use, open an issue.
 
-Ce n'est donc pas une licence « open source » au sens strict : le code est consultable et réutilisable, mais pas pour un usage commercial.
+This is therefore not an "open source" license in the strict sense: the code is available and reusable, but not for commercial use.
 
-## Code vibe codé
+## Fully vibe coded
 
-DockStack a été **entièrement vibe codé** : écrit avec une IA, par itérations et essais sur un vrai Dock, sans relecture par un développeur expérimenté. Il peut contenir des erreurs, des morceaux inutiles ou des choix discutables. Le logiciel est fourni tel quel, sans garantie (voir la licence). Les retours, les corrections et les revues de code sont les bienvenus.
+MacStack was **entirely vibe coded**: written with an AI, through iterations and trials on a real Dock, without review by an experienced developer. It may contain bugs, dead code or questionable choices. The software is provided as is, without warranty (see the license). Feedback, fixes and code reviews are welcome.

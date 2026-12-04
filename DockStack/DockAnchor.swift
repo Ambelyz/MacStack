@@ -8,11 +8,14 @@ private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DockStack",
 enum DockAnchor {
     enum AnchorState {
         case ok(CGRect)
+        /// The tile exists but the Dock is auto-hidden (frame off-screen): only the position along the Dock is usable.
+        case offscreen(CGRect)
         case untrusted
         case degraded(reason: String)
     }
 
     private struct Abort: Error { let reason: String }
+    private struct Offscreen: Error { let frame: CGRect }
 
     private static let budget: TimeInterval = 0.3
     private static var reportedDegraded = false
@@ -61,6 +64,8 @@ enum DockAnchor {
         }
         do {
             return .ok(try locate(target))
+        } catch let hidden as Offscreen {
+            return .offscreen(hidden.frame)
         } catch {
             let reason = (error as? Abort)?.reason ?? "\(error)"
             // Error once per session; repeats would flood the log on every open.
@@ -102,7 +107,7 @@ enum DockAnchor {
         guard try axValue(item, "AXPosition", .cgPoint, &pos, deadline),
               try axValue(item, "AXSize", .cgSize, &size, deadline),
               let frame = appKitFrame(pos, size) else { throw Abort(reason: "position/size unreadable") }
-        guard isSane(frame, screens: NSScreen.screens.map(\.frame)) else { throw Abort(reason: "implausible frame \(frame)") }
+        guard isSane(frame, screens: NSScreen.screens.map(\.frame)) else { throw Offscreen(frame: frame) }
         return frame
     }
 

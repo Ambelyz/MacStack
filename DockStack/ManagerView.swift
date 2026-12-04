@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The "DockStack" window: sidebar with the main bar and the docks, detail editor on the right.
+/// The "MacStack" window: sidebar with the main bar and the docks, detail editor on the right.
 struct ManagerView: View {
     let store: AppStore
 
