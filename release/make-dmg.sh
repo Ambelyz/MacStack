@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds a themed DMG: dark background, arrow, MacStack icon and Applications shortcut.
-# Usage: release/make-dmg.sh /path/to/MacStack.app MacStack-1.3.0.dmg
+# Usage: release/make-dmg.sh /path/to/MacStack.app MacStack-1.4.dmg
 set -euo pipefail
 APP="$1"; OUT="$2"; HERE="$(cd "$(dirname "$0")" && pwd)"; TMP="$(mktemp -d)"; V=/Volumes/MacStack
 hdiutil detach "$V" -quiet 2>/dev/null || true
