@@ -24,8 +24,10 @@ Requirements: macOS 14 or later. Building from source also needs Xcode 16 or lat
 
 ### From the DMG
 
-1. Download the latest `.dmg` from the [Releases](https://github.com/merletlouis1-png/MacStack/releases) page.
-2. Open it and drag MacStack to Applications.
+<p align="center"><img src="docs/dmg.png" alt="The MacStack disk image: drag the app onto the Applications shortcut" width="480"></p>
+
+1. [Download MacStack.dmg](https://github.com/merletlouis1-png/MacStack/releases/latest/download/MacStack.dmg) (universal: Apple Silicon and Intel). All versions are on the [Releases](https://github.com/merletlouis1-png/MacStack/releases) page.
+2. Open it and drag MacStack onto the Applications shortcut.
 3. The app is not notarized by Apple: on first launch, right-click MacStack and choose **Open**.
 
 ### From source
