@@ -180,6 +180,12 @@
   }
   .honest .card p strong { color: var(--fg); font-weight: 600; }
 
+  .cmd { display: flex; align-items: center; gap: 12px; margin: 36px auto 0; max-width: 760px; padding: 12px 12px 12px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--glass); text-align: left; }
+  .cmd code { flex: 1; overflow-x: auto; white-space: nowrap; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e7e7e4; scrollbar-width: none; }
+  .cmd button { flex: none; padding: 9px 18px; border: 0; border-radius: 999px; background: var(--fg); color: #0a0a0a; font: 600 14px inherit; cursor: pointer; transition: transform .2s; }
+  .cmd button:hover { transform: translateY(-1px); }
+  #install .fine a { color: var(--fg); }
+  .btn .count { margin-left: 4px; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 13px; font-variant-numeric: tabular-nums; }
   .final { text-align: center; }
   .final h2 { margin-inline: auto; }
   .final .cta { margin-top: 34px; }
@@ -226,7 +232,7 @@
       <p class="lead">Group your apps into docks. One click opens a clean floating card above the Dock. Nothing launches, nothing loads.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/merletlouis1-png/MacStack/releases/latest/download/MacStack.dmg" download>Download for macOS</a>
-        <a class="btn ghost" href="https://github.com/merletlouis1-png/MacStack">View on GitHub</a>
+        <a class="btn ghost" href="https://github.com/merletlouis1-png/MacStack" id="star"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Star on GitHub<span class="count" id="starCount" hidden></span></a>
       </div>
       <p class="fine">Free for personal use · macOS 14 or later · Apple Silicon and Intel</p>
       <div class="demo">
@@ -294,8 +300,17 @@
       <div class="honest">
         <article class="card"><h3>Fully vibe coded</h3><p>Written entirely with an AI, with no review by an experienced developer. <strong>Expect rough edges.</strong> Bug reports and code reviews are welcome.</p></article>
         <article class="card"><h3>Noncommercial license</h3><p>Free to use, read and modify for personal, study or research use. <strong>Reselling the code or profiting from it is not allowed.</strong></p></article>
-        <article class="card"><h3>Not notarized</h3><p>On first launch, right-click the app and choose Open. MacStack asks for Accessibility to anchor the card on its tile.</p></article>
+        <article class="card"><h3>Not notarized</h3><p>macOS may ask to verify the app. Skip the prompt with the one-line installer below, or use <strong>Open Anyway</strong> in System Settings.</p></article>
       </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <p class="kicker">Install</p>
+      <h2>One line, no warning.</h2>
+      <div class="cmd"><code id="cmdText">curl -fsSL https://raw.githubusercontent.com/merletlouis1-png/MacStack/main/install.sh | bash</code><button type="button" id="copy" aria-label="Copy the install command">Copy</button></div>
+      <p class="fine">Downloads the latest build with curl, so macOS has nothing to block. Or <a href="https://github.com/merletlouis1-png/MacStack/releases/latest/download/MacStack.dmg">download the DMG</a>.</p>
     </div>
   </section>
 
@@ -461,6 +476,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Header gets a glass background once the page moves.
   ScrollTrigger.create({ start: 24, end: 'max', onToggle: (self) => document.querySelector('header').classList.toggle('solid', self.isActive) });
+});
+</script>
+<script>
+// Live star count (no key needed; silently skipped if the API is unreachable or rate limited).
+fetch('https://api.github.com/repos/merletlouis1-png/MacStack').then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!d || typeof d.stargazers_count !== 'number') return;
+  const c = document.getElementById('starCount'); c.textContent = d.stargazers_count; c.hidden = false;
+}).catch(() => {});
+document.getElementById('copy').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById('cmdText').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
+  setTimeout(() => (b.textContent = 'Copy'), 1800);
 });
 </script>
 </body>

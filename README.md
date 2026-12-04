@@ -4,9 +4,20 @@
 
 <p align="center">Groups of apps in the macOS Dock.<br><a href="https://merletlouis1-png.github.io/MacStack/">Try the live demo</a></p>
 
+<p align="center">
+  <a href="https://github.com/merletlouis1-png/MacStack/stargazers"><img src="https://img.shields.io/github/stars/merletlouis1-png/MacStack?style=for-the-badge&logo=github&label=Star%20MacStack&color=ff4d2e&labelColor=111111" alt="Star MacStack on GitHub"></a>
+  <a href="https://github.com/merletlouis1-png/MacStack/releases/latest/download/MacStack.dmg"><img src="https://img.shields.io/badge/Download-MacStack.dmg-ffffff?style=for-the-badge&labelColor=111111" alt="Download MacStack.dmg"></a>
+</p>
+
+<p align="center"><sub>Like it? Press <b>Star</b> at the top right of this page, it takes one click and helps a lot.</sub></p>
+
 Each group, called a *dock*, gets its own icon in the Dock. One click opens a floating card with its apps, without launching anything: a single MacStack app runs in the background for all your docks.
 
 <p align="center"><img src="docs/screenshot.png" alt="A MacStack dock open above the macOS Dock" width="720"></p>
+
+## How it works in 10 seconds
+
+<p align="center"><img src="docs/how-it-works.svg" alt="Animation: click a dock, its card rises above the Dock, open another dock and the card glides over, click an app and it launches" width="760"></p>
 
 ## Features
 
@@ -22,13 +33,33 @@ Each group, called a *dock*, gets its own icon in the Dock. One click opens a fl
 
 Requirements: macOS 14 or later. Building from source also needs Xcode 16 or later.
 
+### One command (no macOS warning)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/merletlouis1-png/MacStack/main/install.sh | bash
+```
+
+`curl` does not mark the download as quarantined, so Gatekeeper has nothing to block. The script downloads the latest DMG, copies MacStack to `/Applications` and opens it. [Read the script](install.sh) first if you like.
+
 ### From the DMG
 
 <p align="center"><img src="docs/dmg.png" alt="The MacStack disk image: drag the app onto the Applications shortcut" width="480"></p>
 
 1. [Download MacStack.dmg](https://github.com/merletlouis1-png/MacStack/releases/latest/download/MacStack.dmg) (universal: Apple Silicon and Intel). All versions are on the [Releases](https://github.com/merletlouis1-png/MacStack/releases) page.
 2. Open it and drag MacStack onto the Applications shortcut.
-3. The app is not notarized by Apple: on first launch, right-click MacStack and choose **Open**.
+3. macOS will say it cannot verify the app (see below).
+
+### macOS says it can't verify MacStack
+
+MacStack is not notarized by Apple, because that requires a paid Apple Developer account. A browser-downloaded copy is therefore stopped by Gatekeeper on first launch. Pick one of these:
+
+| Option | How |
+|---|---|
+| **Open Anyway** (macOS 15 and later) | Try to open the app once, then go to System Settings, Privacy & Security, scroll down and click **Open Anyway** next to MacStack. |
+| **Right-click, Open** (macOS 14) | Right-click MacStack, choose **Open**, then **Open** again. |
+| **Terminal** | `xattr -dr com.apple.quarantine /Applications/MacStack.app` then open it normally. |
+| **One-command installer** | The script above: no download flag, so no prompt at all. |
+| **Build from source** | An app you build yourself is never quarantined. See below. |
 
 ### From source
 
