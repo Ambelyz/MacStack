@@ -12,12 +12,14 @@ struct AppTile: View {
     let onLaunch: () -> Void
     let menu: AnyView
 
+    @Environment(GlassPreferences.self) private var glass
     @State private var icon = NSImage()
     @State private var hovering = false
+    @State private var bounce = 0
 
     var body: some View {
         let tile = FloatingPanel.tileSize(iconSize: iconSize, showNames: showName)
-        Button(action: onLaunch) {
+        Button(action: tap) {
             VStack(spacing: 4) {
                 Image(nsImage: icon)
                     .resizable()
@@ -33,6 +35,21 @@ struct AppTile: View {
             .frame(width: tile.width, height: tile.height)
         }
         .buttonStyle(TileButtonStyle(hovering: hovering, radius: highlightRadius))
+        // Same bounce as the website demo: up 14 pt, back with a slight squash, over 0.5 s.
+        .keyframeAnimator(initialValue: Bounce(), trigger: bounce) { view, v in
+            view.offset(y: v.y).scaleEffect(v.scale)
+        } keyframes: { _ in
+            KeyframeTrack(\.y) {
+                CubicKeyframe(-14, duration: 0.2)
+                CubicKeyframe(0, duration: 0.15)
+                CubicKeyframe(0, duration: 0.15)
+            }
+            KeyframeTrack(\.scale) {
+                CubicKeyframe(1, duration: 0.2)
+                CubicKeyframe(0.96, duration: 0.15)
+                CubicKeyframe(1, duration: 0.15)
+            }
+        }
         .background(GeometryReader { geo in
             Color.clear.preference(key: TileFrameKey.self, value: [entry.id: geo.frame(in: .named("bar"))])
         })
@@ -45,6 +62,14 @@ struct AppTile: View {
         .contextMenu { menu }
         .accessibilityLabel(entry.name)
         .accessibilityHint("Ouvre l'app")
+    }
+
+    private struct Bounce { var y: CGFloat = 0; var scale: CGFloat = 1 }
+
+    private func tap() {
+        guard !glass.reduceMotion else { onLaunch(); return }
+        bounce += 1
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.26) { onLaunch() }
     }
 
     private func loadIcon() {

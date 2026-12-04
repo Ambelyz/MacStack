@@ -11,7 +11,7 @@ struct TileButtonStyle: ButtonStyle {
         configuration.label
             .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .scaleEffect(configuration.isPressed ? 0.94 : (hovering ? 1.08 : 1))
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: hovering)
+            .animation(.easeOut(duration: 0.18), value: hovering)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }

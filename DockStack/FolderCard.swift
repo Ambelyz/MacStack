@@ -18,7 +18,7 @@ struct FolderCard: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: FloatingPanel.folderSpacing) {
                     ForEach(Array(folder.apps.enumerated()), id: \.element.id) { index, entry in
-                        AppTile(entry: entry, index: index, isPresented: model.isPresented, iconSize: settings.iconSize,
+                        AppTile(entry: entry, index: index, isPresented: true, iconSize: settings.iconSize,
                                 showName: settings.showNames,
                                 highlightRadius: max(FloatingPanel.cardRadius - FloatingPanel.folderPadding, 8),
                                 onHover: { _ in }, onLaunch: { onLaunch(entry) },

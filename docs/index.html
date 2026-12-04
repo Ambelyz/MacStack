@@ -9,6 +9,9 @@
 <meta property="og:description" content="Group apps into docks. One click, one clean card.">
 <meta property="og:image" content="hero.png">
 <link rel="icon" href="logo.png">
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim');</script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <style>
   :root {
     --bg: #050505;
@@ -34,7 +37,7 @@
   .wrap { width: min(1080px, 100% - 48px); margin-inline: auto; }
 
   /* header */
-  header { position: absolute; inset: 0 0 auto 0; z-index: 5; }
+  header { position: fixed; inset: 0 0 auto 0; z-index: 5; border-bottom: 1px solid transparent; }
   header .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; text-decoration: none; }
   .brand img { width: 28px; height: 28px; border-radius: 7px; }
@@ -44,11 +47,11 @@
 
   /* hero */
   .hero { position: relative; padding: 168px 0 96px; text-align: center; isolation: isolate; }
-  .hero::before {
-    content: ""; position: absolute; z-index: -1; left: 50%; top: 52%;
+  .glow {
+    position: absolute; z-index: -1; left: 50%; top: 52%;
     width: min(1100px, 130vw); aspect-ratio: 2 / 1; transform: translate(-50%, -50%);
     background: radial-gradient(closest-side, var(--accent-soft), rgba(255,77,46,.10) 55%, transparent 75%);
-    filter: blur(30px);
+    filter: blur(30px); pointer-events: none;
   }
   .eyebrow {
     display: inline-block; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
@@ -177,12 +180,13 @@
   footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; }
   footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 
-  /* entrance */
-  @media (prefers-reduced-motion: no-preference) {
-    .rise { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
-    .rise.d1 { animation-delay: .08s; } .rise.d2 { animation-delay: .16s; } .rise.d3 { animation-delay: .24s; } .rise.d4 { animation-delay: .36s; }
-    @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
-  }
+  /* motion: everything stays visible without JS; the hidden states only apply while GSAP is about to animate */
+  .anim .eyebrow, .anim .lead, .anim .fine, .anim .cta, .anim .demo, .anim .hint, .anim .kicker, .anim h2, .anim .card, .anim .step, .anim h1 { opacity: 0; }
+  .anim .glow { transform: none; }
+  .w { display: inline-block; overflow: hidden; padding: 0 .02em .1em; margin-bottom: -.1em; vertical-align: top; }
+  .w > span { display: inline-block; background: linear-gradient(180deg, #fff 30%, #b8b8b4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header.solid { background: rgba(5,5,5,.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+  header { transition: background .3s, border-color .3s; }
   @media (max-width: 640px) {
     nav { display: none; }
     .hero { padding-top: 130px; }
@@ -204,16 +208,17 @@
 
 <main id="top">
   <div class="hero">
+    <div class="glow" aria-hidden="true"></div>
     <div class="wrap">
-      <span class="eyebrow rise">macOS · Menu bar app</span>
-      <h1 class="rise d1">Stacks for your Dock.</h1>
-      <p class="lead rise d2">Group your apps into docks. One click opens a clean floating card above the Dock. Nothing launches, nothing loads.</p>
-      <div class="cta rise d3">
-        <a class="btn primary" href="https://github.com/merletlouis1-png/MacStack/releases/latest">Download for macOS</a>
+      <span class="eyebrow">macOS · Menu bar app</span>
+      <h1>Stacks for your Dock.</h1>
+      <p class="lead">Group your apps into docks. One click opens a clean floating card above the Dock. Nothing launches, nothing loads.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/merletlouis1-png/MacStack/releases/latest/download/MacStack.dmg" download>Download for macOS</a>
         <a class="btn ghost" href="https://github.com/merletlouis1-png/MacStack">View on GitHub</a>
       </div>
-      <p class="fine rise d3">Free for personal use · macOS 14 or later</p>
-      <div class="demo rise d4">
+      <p class="fine">Free for personal use · macOS 14 or later · Apple Silicon and Intel</p>
+      <div class="demo">
         <div class="stage" id="stage" aria-label="Interactive MacStack demo">
           <div class="menubar" aria-hidden="true">
             <span>Finder &nbsp; File &nbsp; Edit</span>
@@ -227,6 +232,7 @@
         </div>
         <p class="hint"><b>Live demo.</b> Click a dock to open it, then another one, then an app.</p>
       </div>
+    </div>
   </div>
 
   <section id="features">
@@ -286,7 +292,7 @@
     <div class="wrap">
       <h2>Give your Dock some structure.</h2>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/merletlouis1-png/MacStack/releases/latest">Download MacStack</a>
+        <a class="btn primary" href="https://github.com/merletlouis1-png/MacStack/releases/latest/download/MacStack.dmg" download>Download MacStack</a>
         <a class="btn ghost" href="https://github.com/merletlouis1-png/MacStack/issues/new">Report a bug</a>
       </div>
     </div>
@@ -402,6 +408,49 @@
   }
   if (!reduce) demo();
 })();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.documentElement;
+  if (!root.classList.contains('anim')) return;
+  if (!window.gsap || !window.ScrollTrigger) { root.classList.remove('anim'); return; } // CDN blocked: show the page as is
+  gsap.registerPlugin(ScrollTrigger);
+  const ease = 'power3.out';
+
+  // Hero headline: words rise out of a mask, then the rest follows.
+  const h1 = document.querySelector('h1');
+  h1.innerHTML = h1.textContent.trim().split(/\s+/).map((w) => `<span class="w"><span>${w}</span></span>`).join(' ');
+  gsap.set(h1, { opacity: 1, background: 'none', webkitTextFillColor: 'initial' });
+  const tl = gsap.timeline({ defaults: { ease } });
+  tl.fromTo('.eyebrow', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .7 })
+    .fromTo('.w > span', { yPercent: 115, autoAlpha: 0, filter: 'blur(10px)' }, { yPercent: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 1, stagger: .09 }, '-=.35')
+    .fromTo('.lead', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: .8 }, '-=.6')
+    .fromTo('.hero .cta > *', { autoAlpha: 0, y: 18, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: .7, stagger: .1 }, '-=.5')
+    .fromTo('.hero .cta, .fine', { autoAlpha: 0 }, { autoAlpha: 1, duration: .01 }, '<')
+    .fromTo('.demo', { autoAlpha: 0, y: 70, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.2 }, '-=.5')
+    .fromTo('.hint', { autoAlpha: 0 }, { autoAlpha: 1, duration: .6 }, '-=.4');
+
+  // Red glow drifts and swells while the hero scrolls away.
+  gsap.set('.glow', { xPercent: -50 });
+  gsap.fromTo('.glow', { yPercent: -50, scale: 1, opacity: 1 }, { yPercent: -20, scale: 1.25, opacity: .35, ease: 'none',
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.demo', { y: -40, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 } });
+
+  // Sections reveal as they enter.
+  gsap.utils.toArray('section').forEach((sec) => {
+    gsap.fromTo(sec.querySelectorAll('.kicker, h2'), { autoAlpha: 0, y: 34 },
+      { autoAlpha: 1, y: 0, duration: .9, ease, stagger: .1, scrollTrigger: { trigger: sec, start: 'top 80%' } });
+    const items = sec.querySelectorAll('.card, .step');
+    if (items.length) gsap.fromTo(items, { autoAlpha: 0, y: 46, scale: .97 },
+      { autoAlpha: 1, y: 0, scale: 1, duration: .85, ease, stagger: .1, scrollTrigger: { trigger: items[0], start: 'top 88%' } });
+    const cta = sec.classList.contains('final') && sec.querySelector('.cta');
+    if (cta) gsap.fromTo([cta, ...cta.children], { autoAlpha: 0, y: 24 },
+      { autoAlpha: 1, y: 0, duration: .8, ease, stagger: .08, scrollTrigger: { trigger: cta, start: 'top 92%' } });
+  });
+
+  // Header gets a glass background once the page moves.
+  ScrollTrigger.create({ start: 24, end: 'max', onToggle: (self) => document.querySelector('header').classList.toggle('solid', self.isActive) });
+});
 </script>
 </body>
 </html>

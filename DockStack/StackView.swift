@@ -36,18 +36,24 @@ struct StackView: View {
         let size = size
         let shown = model.isPresented
         // Everything derives from this one bool so the controller's close completion stays in charge.
-        let hidden = !shown && !glass.reduceMotion
+        let hiddenMotion = !shown && !glass.reduceMotion
+        let isCard = openFolder != nil
+        let hidden = hiddenMotion && !isCard
         container(size)
             .frame(width: size.width, height: size.height)
-            // Bar <-> card morph and count changes; off while the panel is (dis)appearing.
-            .animation(shown ? Self.spring : nil, value: size)
+            // Like the website demo: size changes are instant, only the position animates.
+            .animation(nil, value: size)
+            // The card fades faster (0.22 s) than it moves (0.42 s).
+            .opacity(shown ? 1 : 0)
+            .animation(glass.reduceMotion ? nil : .easeInOut(duration: 0.22), value: shown)
             // Animated by the controller's withAnimation so its completion handler fires.
             // Materialize: blurred, squashed toward the Dock edge (more along the bar than across), then settles.
             // With Reduce Transparency the surface stays sharp; only the tiles blur.
             .blur(radius: hidden && !glass.style.solid ? 18 : 0, opaque: false)
-            .offset(x: hidden ? offsetX : 0, y: hidden ? offsetY : 0)
-            .scaleEffect(x: hidden ? (horizontal ? 0.82 : 0.90) : 1, y: hidden ? (horizontal ? 0.90 : 0.82) : 1, anchor: anchor)
-            .opacity(shown ? 1 : 0)
+            .offset(x: hidden ? offsetX : 0, y: hidden ? offsetY : (hiddenMotion ? 14 : 0))
+            .scaleEffect(x: hidden ? (horizontal ? 0.82 : 0.90) : (hiddenMotion ? 0.9 : 1),
+                         y: hidden ? (horizontal ? 0.90 : 0.82) : (hiddenMotion ? 0.9 : 1),
+                         anchor: isCard ? .bottom : anchor)
             .padding(FloatingPanel.insets(for: position))
             // Anchored at the Dock edge so a bar<->card resize grows away from the Dock.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: windowAlignment)
@@ -87,7 +93,7 @@ struct StackView: View {
                 bar.transition(.opacity)
             }
         }
-        .animation(Self.spring, value: model.openFolder)
+        .animation(nil, value: model.openFolder)
         .frame(width: size.width, height: size.height)
         .modifier(GlassBackground(shape: shape, container: true))
         .overlay(shape.strokeBorder(Color.white.opacity(targeted ? 0.85 : 0), lineWidth: 2).allowsHitTesting(false))

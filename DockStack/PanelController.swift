@@ -27,6 +27,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     private var dockThickness: CGFloat = DockMetrics.fallbackTileSize + DockMetrics.bottomExtra
     private var dockStrip = CGRect.zero
     private var dockAutohides = false
+    private var glideTarget: NSRect?
     private var clickMonitor: Any?
     private var cursorExitDelay = DockMetrics.minHideDelay
     private var monitorTask: Task<Void, Never>?
@@ -74,7 +75,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     private var animation: Animation {
         glass.reduceMotion
             ? .easeInOut(duration: 0.15)
-            : .spring(response: 0.32, dampingFraction: 0.78, blendDuration: 0)
+            : .timingCurve(0.2, 0.9, 0.25, 1.15, duration: 0.42) // same curve as the website demo
     }
 
     func toggle() {
@@ -123,6 +124,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             glass.refresh(force: true)
             guard resolveAnchor(), let frame = targetFrame() else { return }
             cursorExitDelay = settings.hideDelayOverride ?? DockMetrics.minHideDelay
+            glideTarget = nil
             if dockAutohides { DockAutohide.suspend() }
             generation += 1
             let gen = generation
@@ -226,7 +228,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     // Spring settles in roughly twice its response; slack covers scheduling delays.
     private var watchdogDelay: Double {
-        max(0.6, (glass.reduceMotion ? 0.15 : 0.64) + 0.3)
+        max(0.6, (glass.reduceMotion ? 0.15 : 0.42) + 0.3)
     }
 
     private func scheduleWatchdog(_ gen: Int, expecting: PanelState, _ body: @escaping @MainActor (PanelController) -> Void) {
@@ -251,6 +253,17 @@ final class PanelController: NSObject, NSWindowDelegate {
         guard state != .hidden, let target = targetFrame() else { return }
         relayoutTask?.cancel()
         let current = panel.frame
+        if state == .shown, !glass.reduceMotion, target != current {
+            // Like the website demo: the card glides to the new tile over 0.5 s.
+            guard target != glideTarget else { return }
+            glideTarget = target
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.5
+                ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.8, 0.2, 1)
+                panel.animator().setFrame(target, display: true)
+            }
+            return
+        }
         guard target.width < current.width - 0.5 || target.height < current.height - 0.5 else {
             panel.setFrame(target, display: true)
             return
