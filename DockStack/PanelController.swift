@@ -20,6 +20,8 @@ final class PanelController: NSObject, NSWindowDelegate {
     // Anchor fixed at open time so later relayouts don't jump with the mouse.
     private var anchorIcon: CGRect?
     private var anchorMouse = CGPoint.zero
+    // The clicked dock's Dock tile; nil when opened from the menu.
+    private var anchorTarget: (url: URL, title: String)?
     private var anchorScreen: NSScreen?
     private var screenFrames: [CGRect] = []
     private var dockThickness: CGFloat = DockMetrics.fallbackTileSize + DockMetrics.bottomExtra
@@ -78,21 +80,32 @@ final class PanelController: NSObject, NSWindowDelegate {
     func toggle() {
         log.notice("Toggle in state \(String(describing: self.state), privacy: .public)")
         switch state {
-        case .hidden, .closing: present()
+        case .hidden, .closing:
+            anchorTarget = nil
+            present()
         case .opening, .shown: dismiss(reason: "toggle")
         }
     }
 
     /// Opens one dock's card; a Dock tile click lands here.
     func present(dock id: UUID) {
-        guard store.folder(id: id) != nil else { return }
+        guard let folder = store.folder(id: id) else { return }
         model.focusTitle = false
-        model.openFolder = id
+        anchorTarget = (DockTileSync.fileURL(id: id, name: folder.name), folder.name)
         switch state {
-        case .hidden, .closing: present()
-        case .opening, .shown:
-            // Another dock was clicked: follow the new tile, the anchor from the first opening would be stale.
+        case .hidden:
+            model.openFolder = id
+            present()
+        case .closing:
             _ = resolveAnchor()
+            model.openFolder = id
+            relayout()
+            present()
+        case .opening, .shown:
+            // Another dock was clicked: find its tile first, then swap content and position together,
+            // so the new card never shows at the old dock's place.
+            _ = resolveAnchor()
+            model.openFolder = id
             relayout()
         }
     }
@@ -259,7 +272,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         model.anchorDegraded = false
         anchorMouse = NSEvent.mouseLocation
         anchorIcon = nil
-        switch DockAnchor.ownIconFrame() {
+        switch DockAnchor.ownIconFrame(target: anchorTarget) {
         case .ok(let frame): anchorIcon = frame
         case .untrusted: break
         case .degraded: model.anchorDegraded = true

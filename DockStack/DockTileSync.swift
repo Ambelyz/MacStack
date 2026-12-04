@@ -9,7 +9,7 @@ private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DockStack",
 @MainActor
 final class DockTileSync {
     private static let idPrefix = "com.example.DockStack.dock."
-    private static let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    static let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("DockStack/Docks", isDirectory: true)
 
     private let store: AppStore
@@ -70,7 +70,7 @@ final class DockTileSync {
         let fm = FileManager.default
         let parent = Self.root.appendingPathComponent(dock.id.uuidString, isDirectory: true)
         try fm.createDirectory(at: parent, withIntermediateDirectories: true)
-        let file = parent.appendingPathComponent("\(Self.safeFileName(dock.name)).dockstack")
+        let file = Self.fileURL(id: dock.id, name: dock.name)
         let id = dock.id.uuidString
         var written = false
         // Rewriting would drop the custom icon, so only write when the content differs.
@@ -96,6 +96,11 @@ final class DockTileSync {
             try stamp.write(to: stampURL, atomically: true, encoding: .utf8)
         }
         return (file, iconChanged)
+    }
+
+    /// Where the pinned `<name>.dockstack` file of a dock lives (the Dock tile is matched on it).
+    static func fileURL(id: UUID, name: String) -> URL {
+        root.appendingPathComponent(id.uuidString, isDirectory: true).appendingPathComponent("\(safeFileName(name)).dockstack")
     }
 
     private static func safeFileName(_ name: String) -> String {

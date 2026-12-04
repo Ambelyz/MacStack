@@ -54,13 +54,13 @@ enum DockAnchor {
     }
 
     /// Our Dock icon frame in AppKit coordinates, with the reason when unavailable.
-    static func ownIconFrame() -> AnchorState {
+    static func ownIconFrame(target: (url: URL, title: String)? = nil) -> AnchorState {
         guard AccessibilityPrompt.isTrusted else {
             log.notice("Icon frame unavailable: accessibility not trusted")
             return .untrusted
         }
         do {
-            return .ok(try locate())
+            return .ok(try locate(target))
         } catch {
             let reason = (error as? Abort)?.reason ?? "\(error)"
             // Error once per session; repeats would flood the log on every open.
@@ -74,7 +74,7 @@ enum DockAnchor {
         frame.width > 0 && frame.height > 0 && screens.contains { $0.intersects(frame) }
     }
 
-    private static func locate() throws -> CGRect {
+    private static func locate(_ target: (url: URL, title: String)?) throws -> CGRect {
         guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
             throw Abort(reason: "Dock not running")
         }
@@ -82,9 +82,9 @@ enum DockAnchor {
         let root = AXUIElementCreateApplication(dock.processIdentifier)
         AXUIElementSetMessagingTimeout(root, 0.2)
 
-        var name = FileManager.default.displayName(atPath: Bundle.main.bundleURL.path)
-        if name.hasSuffix(".app") { name.removeLast(4) }
-        let ownPath = normalized(Bundle.main.bundleURL)
+        var name = target?.title ?? FileManager.default.displayName(atPath: Bundle.main.bundleURL.path)
+        if target == nil, name.hasSuffix(".app") { name.removeLast(4) }
+        let ownPath = normalized(target?.url ?? Bundle.main.bundleURL)
         var byTitle: AXUIElement?
         var byURL: AXUIElement?
         outer: for list in try children(of: root, deadline) {
