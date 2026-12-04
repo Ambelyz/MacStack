@@ -6,7 +6,7 @@
 
 Each group, called a *dock*, gets its own icon in the Dock. One click opens a floating card with its apps, without launching anything: a single MacStack app runs in the background for all your docks.
 
-<p align="center"><img src="docs/macstack.svg" alt="Illustration: a MacStack dock open above the macOS Dock" width="720"></p>
+<p align="center"><img src="docs/screenshot.png" alt="A MacStack dock open above the macOS Dock" width="720"></p>
 
 ## Features
 
