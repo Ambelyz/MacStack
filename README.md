@@ -17,7 +17,7 @@ Des groupes d'apps dans le Dock de macOS. Chaque groupe, un « dock », a sa pro
 
 ### Depuis le DMG
 
-1. Télécharge `DockStack-1.0.0.dmg` depuis la page [Releases](https://github.com/merletlouis1-png/DockStack/releases).
+1. Télécharge `DockStack-1.1.0.dmg` depuis la page [Releases](https://github.com/merletlouis1-png/DockStack/releases).
 2. Ouvre-le et glisse DockStack dans Applications.
 3. L'app n'est pas notarisée par Apple : au premier lancement, fais un clic droit sur DockStack puis **Ouvrir**.
 
